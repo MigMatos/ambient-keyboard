@@ -1,0 +1,39 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091"
+    },
+    "id": "migmatos.ambient-keyboard",
+    "name": "Ambient Keyboard",
+    "version": "v1.0.0",
+    "developer": "MigMatos",
+    "description": "Ambient RGB keyboard lighting for Geometry Dash through K500 Studio.",
+    "tags": ["enhancement", "interface"],
+    "resources": {
+        "sprites": ["resources/*.png"]
+    },
+    "dependencies": {
+        "geode.node-ids": ">=v1.24.0-beta.1"
+    },
+    "settings": {
+        "general-title": { "type": "title", "name": "General" },
+        "enabled": { "type": "bool", "name": "Enabled", "description": "Drive the keyboard lighting from the game.", "default": true },
+        "menu-fps": { "type": "int", "name": "Menu capture FPS", "description": "Screen capture rate in menus. Only affects capture, never the game.", "default": 15, "min": 5, "max": 30, "control": { "slider": true, "arrows": true } },
+        "level-fps": { "type": "int", "name": "Level capture FPS", "description": "Screen capture rate while playing. Only affects capture, never the game.", "default": 60, "min": 15, "max": 60, "control": { "slider": true, "arrows": true } },
+        "min-brightness": { "type": "float", "name": "Minimum brightness", "description": "Lit keys never go below this level. Black and near-black stay off.", "default": 0.15, "min": 0.0, "max": 0.5, "control": { "slider": true, "input": true } },
+        "audio-title": { "type": "title", "name": "Audio" },
+        "audio-bars": { "type": "bool", "name": "Audio bars in levels", "description": "Game music and sound effects raise the brightness of the screen colors.", "default": true },
+        "audio-style": { "type": "string", "name": "Audio style", "default": "equalizer", "one-of": ["equalizer", "spectrum"] },
+        "audio-gain": { "type": "float", "name": "Audio sensitivity", "default": 2.5, "min": 0.5, "max": 6.0, "control": { "slider": true, "input": true } },
+        "scenes-title": { "type": "title", "name": "Scenes" },
+        "garage-glow": { "type": "bool", "name": "Icon kit glow", "description": "Player colors on the keyboard in the icon kit and your profile.", "default": true },
+        "loading-keys": { "type": "bool", "name": "Loading on F1-F4", "default": true },
+        "play-flash": { "type": "bool", "name": "Play flash", "default": true },
+        "celebrate-seconds": { "type": "float", "name": "Fireworks duration", "default": 2.5, "min": 0.5, "max": 8.0, "control": { "slider": true, "input": true } },
+        "practice-color": { "type": "color", "name": "Practice complete color", "default": [0, 90, 255] },
+        "complete-color": { "type": "color", "name": "Level complete color", "default": [60, 255, 110] },
+        "progress-title": { "type": "title", "name": "Progress on F5-F8" },
+        "progress-keys": { "type": "string", "name": "Progress keys", "description": "Show level progress on F5-F8, follow the game's progress bar option, or turn them off.", "default": "always", "one-of": ["always", "follow-game", "off"] },
+        "progress-color": { "type": "string", "name": "Progress color", "default": "pastel", "one-of": ["pastel", "player"] }
+    }
+}

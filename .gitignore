@@ -1,0 +1,16 @@
+build/
+build-*/
+out/
+.cache/
+cmake-build-*/
+*.geode
+.vs/
+.vscode/
+.idea/
+compile_commands.json
+self-docs/
+test/
+references/
+AGENTS.md
+.claude/
+.codex/

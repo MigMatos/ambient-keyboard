@@ -1,0 +1,79 @@
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace ambient {
+
+struct Rgb {
+    uint8_t r = 0;
+    uint8_t g = 0;
+    uint8_t b = 0;
+
+    bool operator==(Rgb const&) const = default;
+};
+
+enum class Key {
+    Esc, F1, F2, F3, F4, F5, F6, F7, F8,
+    W, A, S, D, Up, Down, Left, Right, Space,
+};
+
+enum class Scene {
+    Ambient,
+    Level,
+    Celebrate,
+    Practice,
+    Complete,
+};
+
+struct KeyPoint {
+    float x = 0.f;
+    float y = 0.f;
+};
+
+struct SceneOptions {
+    std::string gamePath;
+    int menuFps = 15;
+    int levelFps = 60;
+    bool audio = true;
+    float audioGain = 2.5f;
+    std::string audioStyle = "equalizer";
+    float minBrightness = 0.15f;
+    Rgb practiceColor {0, 90, 255};
+    Rgb completeColor {60, 255, 110};
+
+    bool operator==(SceneOptions const&) const = default;
+};
+
+using Overlay = std::vector<std::optional<Rgb>>;
+
+class Device {
+public:
+    virtual ~Device() = default;
+
+    virtual std::string_view name() const = 0;
+    virtual void start() = 0;
+    virtual void stop() = 0;
+    virtual bool ready() const = 0;
+    virtual std::string status() const = 0;
+
+    virtual size_t keyCount() const = 0;
+    virtual KeyPoint position(size_t slot) const = 0;
+    virtual std::optional<size_t> slot(Key key) const = 0;
+
+    virtual void configure(SceneOptions const& options) = 0;
+    virtual void showScene(Scene scene) = 0;
+    virtual void pushOverlay(Overlay overlay) = 0;
+
+    Overlay blankOverlay() const {
+        return Overlay(this->keyCount());
+    }
+};
+
+std::unique_ptr<Device> createDevice(std::string_view id);
+
+}
