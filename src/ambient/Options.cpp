@@ -33,6 +33,7 @@ Options readOptions() {
     o.scenes.audio = mod->getSettingValue<bool>("audio-bars");
     o.scenes.audioGain = static_cast<float>(mod->getSettingValue<double>("audio-gain"));
     o.scenes.audioStyle = mod->getSettingValue<std::string>("audio-style");
+    o.scenes.vivid = static_cast<float>(mod->getSettingValue<double>("color-purity"));
     o.scenes.minBrightness = static_cast<float>(mod->getSettingValue<double>("min-brightness"));
     o.scenes.practiceColor = rgb(mod->getSettingValue<ccColor3B>("practice-color"));
     o.scenes.completeColor = rgb(mod->getSettingValue<ccColor3B>("complete-color"));

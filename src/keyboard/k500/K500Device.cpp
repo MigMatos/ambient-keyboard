@@ -273,6 +273,7 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     m_revision = group["revision"].asUInt().unwrapOr(0);
 
     auto screen = layer("screen", {color({255, 255, 255})});
+    screen["vivid"] = options.vivid;
     auto ambient = profile(Scene::Ambient, "Menús", {screen}, settings(options, options.menuFps, options.minBrightness));
 
     std::vector<matjson::Value> levelLayers {screen};

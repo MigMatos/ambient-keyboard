@@ -43,6 +43,7 @@ struct SceneOptions {
     float audioGain = 2.5f;
     std::string audioStyle = "equalizer";
     float minBrightness = 0.15f;
+    float vivid = 0.7f;
     Rgb practiceColor {0, 90, 255};
     Rgb completeColor {60, 255, 110};
 
