@@ -80,7 +80,7 @@ matjson::Value settings(SceneOptions const& options, int fps, float minimum) {
         {"brightness_max", nullptr},
         {"brightness_min_threshold", minimum > 0.f ? 0.06 : 0.0},
         {"render_fps", std::max(fps, 15)},
-        {"device_fps", 15},
+        {"device_fps", 20},
         {"capture", capture(options, fps)},
     });
 }
@@ -399,6 +399,9 @@ void K500Device::run() {
                 if (this->sendOverlay(overlay)) {
                     overlayActive = any;
                     lastSend = Clock::now();
+                }
+                else {
+                    log::warn("K500 overlay rejected: {}", this->status());
                 }
             }
         }

@@ -36,6 +36,7 @@ void Director::start() {
     if (!m_scheduled) {
         CCScheduler::get()->scheduleSelector(schedule_selector(Director::tick), this, 1.f / 20.f, false);
         m_scheduled = true;
+        log::info("Director scheduled");
     }
 }
 
@@ -123,7 +124,9 @@ void Director::tick(float) {
     if (!m_device) return;
     auto now = this->seconds();
     float loadingProgress = 0.f;
-    m_stage = this->detect(loadingProgress);
+    auto stage = this->detect(loadingProgress);
+    if (stage != m_stage) log::info("Stage {} -> {}", static_cast<int>(m_stage), static_cast<int>(stage));
+    m_stage = stage;
 
     Scene scene = Scene::Ambient;
     auto overlay = m_device->blankOverlay();
