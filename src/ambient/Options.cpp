@@ -41,7 +41,11 @@ Options readOptions() {
     o.scenes.rgbAuto = mod->getSettingValue<bool>("auto-rgb");
     o.darkMode = mod->getSettingValue<std::string>("dark-fallback");
     o.scenes.darkRatio = o.darkMode == "off" ? 0.f : static_cast<float>(mod->getSettingValue<double>("dark-threshold"));
-    o.scenes.darkEngine = o.darkMode == "rgb" ? mod->getSettingValue<std::string>("dark-effect") : "";
+    o.scenes.darkEngine = o.darkMode == "rgb" ? mod->getSettingValue<std::string>("dark-effect") : o.darkMode == "auto" ? "auto" : "";
+    o.scenes.darkHoldMs = static_cast<int>(mod->getSettingValue<double>("dark-hold") * 1000.0);
+    o.scenes.darkFadeInMs = static_cast<int>(mod->getSettingValue<double>("dark-fade-in") * 1000.0);
+    o.scenes.darkFadeOutMs = static_cast<int>(mod->getSettingValue<double>("dark-fade-out") * 1000.0);
+    o.scenes.darkAudioGain = static_cast<float>(mod->getSettingValue<double>("dark-audio-gain"));
     o.scenes.darkColor = Rgb {255, 255, 255};
     o.scenes.minBrightness = static_cast<float>(mod->getSettingValue<double>("min-brightness"));
     o.scenes.practiceColor = rgb(mod->getSettingValue<ccColor3B>("practice-color"));

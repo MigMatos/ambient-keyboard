@@ -48,7 +48,11 @@ struct SceneOptions {
     bool rgbAuto = true;
     float darkRatio = 0.75f;
     std::optional<Rgb> darkColor = Rgb {255, 255, 255};
-    std::string darkEngine;
+    std::string darkEngine = "auto";
+    int darkHoldMs = 1750;
+    int darkFadeInMs = 500;
+    int darkFadeOutMs = 250;
+    float darkAudioGain = 0.55f;
     float minBrightness = 0.15f;
     float vivid = 0.85f;
     Rgb practiceColor {0, 90, 255};

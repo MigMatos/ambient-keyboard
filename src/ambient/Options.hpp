@@ -17,7 +17,7 @@ struct Options {
     ProgressMode progress = ProgressMode::Always;
     ProgressColor progressColor = ProgressColor::Pastel;
     float celebrateSeconds = 2.5f;
-    std::string darkMode = "white";
+    std::string darkMode = "auto";
 };
 
 Options readOptions();

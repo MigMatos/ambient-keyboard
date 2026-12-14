@@ -282,6 +282,9 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     if (options.darkRatio > 0.f) {
         levelScreen["dark_ratio"] = options.darkRatio;
         levelScreen["dark_engine"] = options.darkEngine;
+        levelScreen["dark_hold_ms"] = options.darkHoldMs;
+        levelScreen["dark_fade_in_ms"] = options.darkFadeInMs;
+        levelScreen["dark_fade_out_ms"] = options.darkFadeOutMs;
         if (options.darkColor) levelScreen["dark_color"] = color(*options.darkColor);
         levelScreen["speed"] = 0.4;
         levelScreen["color_mode"] = "rgb";
@@ -291,6 +294,13 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
         auto audio = layer(options.audioStyle == "spectrum" ? "spectrum" : "equalizer", {color({255, 255, 255})});
         audio["blend"] = "brightness_mask";
         audio["audio_orientation"] = options.audioOrientation;
+        if (options.darkRatio > 0.f) {
+            audio["dark_ratio"] = options.darkRatio;
+            audio["dark_hold_ms"] = options.darkHoldMs;
+            audio["dark_fade_in_ms"] = options.darkFadeInMs;
+            audio["dark_fade_out_ms"] = options.darkFadeOutMs;
+            audio["dark_gain"] = options.darkAudioGain;
+        }
         audio["audio_gain"] = options.audioGain;
         audio["audio_floor"] = options.minBrightness;
         audio["audio_input_min"] = 0.02;

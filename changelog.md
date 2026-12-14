@@ -1,3 +1,7 @@
+# v1.0.7
+
+- Dark screen: delay, fade in and out, lower audio intensity and the new Auto mode.
+
 # v1.0.6
 
 - No loading keys when leaving a level.
