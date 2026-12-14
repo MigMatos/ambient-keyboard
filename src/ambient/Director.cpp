@@ -100,7 +100,9 @@ Director::Stage Director::detect(float& loadingProgress) {
     if (play) {
         if (!m_hadPlayLayer && this->seconds() - m_playAt > 1.5f) m_playAt = this->seconds();
         m_hadPlayLayer = true;
-        if (!play->isRunning()) {
+        if (play->isRunning()) m_playRunning = true;
+        else if (m_playRunning) return Stage::Menu;
+        if (!m_playRunning) {
             auto value = play->m_loadingProgress;
             loadingProgress = value > 1.01f ? value / 100.f : value;
             return Stage::Loading;
@@ -113,6 +115,7 @@ Director::Stage Director::detect(float& loadingProgress) {
         return Stage::Level;
     }
     m_hadPlayLayer = false;
+    m_playRunning = false;
     m_completed = false;
     if (scene && (scene->getChildByType<GJGarageLayer>(0) || (scene->getChildByType<ProfilePage>(0) && scene->getChildByType<ProfilePage>(0)->m_ownProfile))) {
         return Stage::Garage;

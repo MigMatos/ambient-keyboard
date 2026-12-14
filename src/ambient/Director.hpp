@@ -42,6 +42,7 @@ private:
     bool m_completed = false;
     bool m_practice = false;
     bool m_hadPlayLayer = false;
+    bool m_playRunning = false;
     bool m_scheduled = false;
     float m_colorsCheckedAt = -10.f;
 };

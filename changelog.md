@@ -1,3 +1,7 @@
+# v1.0.6
+
+- No loading keys when leaving a level.
+
 # v1.0.5
 
 - Audio bars direction.
