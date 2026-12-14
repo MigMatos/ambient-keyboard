@@ -35,6 +35,14 @@ Options readOptions() {
     o.scenes.audioGain = static_cast<float>(mod->getSettingValue<double>("audio-gain"));
     o.scenes.audioStyle = mod->getSettingValue<std::string>("audio-style");
     o.scenes.vivid = static_cast<float>(mod->getSettingValue<double>("color-purity"));
+    o.scenes.audioOrientation = mod->getSettingValue<std::string>("audio-orientation");
+    auto mode = mod->getSettingValue<std::string>("capture-mode");
+    o.scenes.captureEngine = mode == "zones" ? "screen_zones" : mode == "ambient" ? "screen_dominant" : "screen";
+    o.scenes.rgbAuto = mod->getSettingValue<bool>("auto-rgb");
+    o.darkMode = mod->getSettingValue<std::string>("dark-fallback");
+    o.scenes.darkRatio = o.darkMode == "off" ? 0.f : static_cast<float>(mod->getSettingValue<double>("dark-threshold"));
+    o.scenes.darkEngine = o.darkMode == "rgb" ? mod->getSettingValue<std::string>("dark-effect") : "";
+    o.scenes.darkColor = Rgb {255, 255, 255};
     o.scenes.minBrightness = static_cast<float>(mod->getSettingValue<double>("min-brightness"));
     o.scenes.practiceColor = rgb(mod->getSettingValue<ccColor3B>("practice-color"));
     o.scenes.completeColor = rgb(mod->getSettingValue<ccColor3B>("complete-color"));

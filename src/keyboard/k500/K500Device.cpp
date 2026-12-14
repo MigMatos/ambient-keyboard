@@ -273,15 +273,24 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     if (!this->call(matjson::makeObject({{"op", "api.get"}}), &group)) return false;
     m_revision = group["revision"].asUInt().unwrapOr(0);
 
-    auto screen = layer("screen", {color({255, 255, 255})});
+    auto screen = layer(options.captureEngine, {color({255, 255, 255})});
     screen["vivid"] = options.vivid;
+    screen["rgb_auto"] = options.rgbAuto;
     auto ambient = profile(Scene::Ambient, "Menús", {screen}, settings(options, options.menuFps, options.minBrightness));
 
-    std::vector<matjson::Value> levelLayers {screen};
+    auto levelScreen = screen;
+    if (options.darkRatio > 0.f) {
+        levelScreen["dark_ratio"] = options.darkRatio;
+        levelScreen["dark_engine"] = options.darkEngine;
+        if (options.darkColor) levelScreen["dark_color"] = color(*options.darkColor);
+        levelScreen["speed"] = 0.4;
+        levelScreen["color_mode"] = "rgb";
+    }
+    std::vector<matjson::Value> levelLayers {levelScreen};
     if (options.audio) {
         auto audio = layer(options.audioStyle == "spectrum" ? "spectrum" : "equalizer", {color({255, 255, 255})});
         audio["blend"] = "brightness_mask";
-        audio["audio_orientation"] = "vertical";
+        audio["audio_orientation"] = options.audioOrientation;
         audio["audio_gain"] = options.audioGain;
         audio["audio_floor"] = options.minBrightness;
         audio["audio_input_min"] = 0.02;

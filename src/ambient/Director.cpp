@@ -32,6 +32,7 @@ void Director::start() {
         m_device->start();
         m_last = m_device->blankOverlay();
     }
+    if (m_options.darkMode == "player") m_options.scenes.darkColor = this->playerColor(false);
     m_device->configure(m_options.scenes);
     if (!m_scheduled) {
         CCScheduler::get()->scheduleSelector(schedule_selector(Director::tick), this, 1.f / 20.f, false);
@@ -123,6 +124,11 @@ Director::Stage Director::detect(float& loadingProgress) {
 void Director::tick(float) {
     if (!m_device) return;
     auto now = this->seconds();
+    if (m_options.darkMode == "player" && now - m_colorsCheckedAt > 2.f) {
+        m_colorsCheckedAt = now;
+        m_options.scenes.darkColor = this->playerColor(false);
+        m_device->configure(m_options.scenes);
+    }
     float loadingProgress = 0.f;
     auto stage = this->detect(loadingProgress);
     if (stage != m_stage) log::info("Stage {} -> {}", static_cast<int>(m_stage), static_cast<int>(stage));

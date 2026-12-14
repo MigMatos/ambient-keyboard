@@ -1,3 +1,10 @@
+# v1.0.5
+
+- Audio bars direction.
+- Capture modes: spatial, zones and ambient.
+- Dark screen option for the audio bars.
+- Auto rainbow on very colorful screens.
+
 # v1.0.4
 
 - Smooth, fast screen capture in levels only.

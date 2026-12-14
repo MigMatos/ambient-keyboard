@@ -43,6 +43,12 @@ struct SceneOptions {
     bool audio = true;
     float audioGain = 2.5f;
     std::string audioStyle = "equalizer";
+    std::string audioOrientation = "vertical";
+    std::string captureEngine = "screen";
+    bool rgbAuto = true;
+    float darkRatio = 0.75f;
+    std::optional<Rgb> darkColor = Rgb {255, 255, 255};
+    std::string darkEngine;
     float minBrightness = 0.15f;
     float vivid = 0.85f;
     Rgb practiceColor {0, 90, 255};
