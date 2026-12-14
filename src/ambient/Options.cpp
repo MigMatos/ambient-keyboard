@@ -39,6 +39,9 @@ Options readOptions() {
     auto mode = mod->getSettingValue<std::string>("capture-mode");
     o.scenes.captureEngine = mode == "zones" ? "screen_zones" : mode == "ambient" ? "screen_dominant" : "screen";
     o.scenes.rgbAuto = mod->getSettingValue<bool>("auto-rgb");
+    o.scenes.rgbHoldMs = static_cast<int>(mod->getSettingValue<double>("auto-rgb-hold") * 1000.0);
+    o.scenes.rgbFadeInMs = static_cast<int>(mod->getSettingValue<double>("auto-rgb-fade-in") * 1000.0);
+    o.scenes.rgbFadeOutMs = static_cast<int>(mod->getSettingValue<double>("auto-rgb-fade-out") * 1000.0);
     o.darkMode = mod->getSettingValue<std::string>("dark-fallback");
     o.scenes.darkRatio = o.darkMode == "off" ? 0.f : static_cast<float>(mod->getSettingValue<double>("dark-threshold"));
     o.scenes.darkEngine = o.darkMode == "rgb" ? mod->getSettingValue<std::string>("dark-effect") : o.darkMode == "auto" ? "auto" : "";

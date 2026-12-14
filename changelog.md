@@ -1,3 +1,7 @@
+# v1.0.8
+
+- Auto rainbow: delay, fade in and fade out.
+
 # v1.0.7
 
 - Dark screen: delay, fade in and out, lower audio intensity and the new Auto mode.

@@ -276,6 +276,9 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     auto screen = layer(options.captureEngine, {color({255, 255, 255})});
     screen["vivid"] = options.vivid;
     screen["rgb_auto"] = options.rgbAuto;
+    screen["rgb_hold_ms"] = options.rgbHoldMs;
+    screen["rgb_fade_in_ms"] = options.rgbFadeInMs;
+    screen["rgb_fade_out_ms"] = options.rgbFadeOutMs;
     auto ambient = profile(Scene::Ambient, "Menús", {screen}, settings(options, options.menuFps, options.minBrightness));
 
     auto levelScreen = screen;

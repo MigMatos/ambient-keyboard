@@ -46,6 +46,9 @@ struct SceneOptions {
     std::string audioOrientation = "vertical";
     std::string captureEngine = "screen";
     bool rgbAuto = true;
+    int rgbHoldMs = 1500;
+    int rgbFadeInMs = 600;
+    int rgbFadeOutMs = 300;
     float darkRatio = 0.75f;
     std::optional<Rgb> darkColor = Rgb {255, 255, 255};
     std::string darkEngine = "auto";
