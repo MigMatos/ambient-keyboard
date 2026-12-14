@@ -37,8 +37,9 @@ struct KeyPoint {
 
 struct SceneOptions {
     std::string gamePath;
-    int menuFps = 30;
+    int menuFps = 15;
     int levelFps = 60;
+    int levelSmoothing = 45;
     bool audio = true;
     float audioGain = 2.5f;
     std::string audioStyle = "equalizer";

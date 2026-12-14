@@ -57,7 +57,7 @@ matjson::Value layer(std::string const& engine, std::vector<matjson::Value> pale
     return value;
 }
 
-matjson::Value capture(SceneOptions const& options, int fps) {
+matjson::Value capture(SceneOptions const& options, int fps, int smoothing) {
     return matjson::makeObject({
         {"application", options.gamePath},
         {"application_foreground_only", false},
@@ -69,10 +69,11 @@ matjson::Value capture(SceneOptions const& options, int fps) {
         {"fallback", std::vector<matjson::Value> {0.0, 0.0, 0.0}},
         {"audio_device", ""},
         {"audio_application", options.gamePath},
+        {"smoothing_ms", smoothing},
     });
 }
 
-matjson::Value settings(SceneOptions const& options, int fps, float minimum) {
+matjson::Value settings(SceneOptions const& options, int fps, float minimum, int smoothing = 0) {
     return matjson::makeObject({
         {"enabled", true},
         {"brightness", nullptr},
@@ -81,7 +82,7 @@ matjson::Value settings(SceneOptions const& options, int fps, float minimum) {
         {"brightness_min_threshold", minimum > 0.f ? 0.06 : 0.0},
         {"render_fps", std::max(fps, 15)},
         {"device_fps", 20},
-        {"capture", capture(options, fps)},
+        {"capture", capture(options, fps, smoothing)},
     });
 }
 
@@ -287,7 +288,7 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
         audio["audio_input_max"] = 0.85;
         levelLayers.push_back(audio);
     }
-    auto level = profile(Scene::Level, "Nivel", levelLayers, settings(options, options.levelFps, options.minBrightness));
+    auto level = profile(Scene::Level, "Nivel", levelLayers, settings(options, options.levelFps, options.minBrightness, options.levelSmoothing));
 
     auto fireworks = layer("fireworks", {color({255, 40, 40}), color({255, 200, 0}), color({0, 255, 90}), color({0, 120, 255}), color({255, 0, 200})});
     fireworks["color_mode"] = "palette";

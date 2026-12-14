@@ -29,6 +29,7 @@ Options readOptions() {
     o.enabled = mod->getSettingValue<bool>("enabled");
     o.scenes.gamePath = gamePath();
     o.scenes.menuFps = static_cast<int>(mod->getSettingValue<int64_t>("menu-fps"));
+    o.scenes.levelSmoothing = static_cast<int>(mod->getSettingValue<int64_t>("level-smoothing"));
     o.scenes.levelFps = static_cast<int>(mod->getSettingValue<int64_t>("level-fps"));
     o.scenes.audio = mod->getSettingValue<bool>("audio-bars");
     o.scenes.audioGain = static_cast<float>(mod->getSettingValue<double>("audio-gain"));

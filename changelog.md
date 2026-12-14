@@ -1,6 +1,10 @@
+# v1.0.4
+
+- Smooth, fast screen capture in levels only.
+
 # v1.0.3
 
-- Purer colors by default and smoother menu capture.
+- Purer colors by default.
 
 # v1.0.2
 
