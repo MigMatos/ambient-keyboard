@@ -37,13 +37,13 @@ struct KeyPoint {
 
 struct SceneOptions {
     std::string gamePath;
-    int menuFps = 15;
+    int menuFps = 30;
     int levelFps = 60;
     bool audio = true;
     float audioGain = 2.5f;
     std::string audioStyle = "equalizer";
     float minBrightness = 0.15f;
-    float vivid = 0.7f;
+    float vivid = 0.85f;
     Rgb practiceColor {0, 90, 255};
     Rgb completeColor {60, 255, 110};
 

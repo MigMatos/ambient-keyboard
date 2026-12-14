@@ -1,3 +1,7 @@
+# v1.0.3
+
+- Purer colors by default and smoother menu capture.
+
 # v1.0.2
 
 - Color purity setting for cleaner, more saturated ambient colors.
