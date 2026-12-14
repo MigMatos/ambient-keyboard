@@ -1,3 +1,7 @@
+# v1.0.81
+
+- Auto rainbow follows the screen's idle color speed measured over the delay.
+
 # v1.0.8
 
 - Auto rainbow: delay, fade in and fade out.

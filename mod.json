@@ -5,7 +5,7 @@
     },
     "id": "migmatos.ambient-keyboard",
     "name": "Ambient Keyboard",
-    "version": "v1.0.8",
+    "version": "v1.0.81",
     "developer": "MigMatos",
     "description": "Ambient RGB keyboard lighting for Geometry Dash through K500 Studio.",
     "tags": ["enhancement", "interface"],
