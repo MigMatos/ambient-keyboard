@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Options.hpp"
+#include "AudioInput.hpp"
 
 #include <Geode/cocos/cocoa/CCObject.h>
 #include <chrono>
@@ -33,6 +34,7 @@ private:
     bool progressVisible() const;
 
     Options m_options;
+    AudioInput m_audio;
     std::unique_ptr<Device> m_device;
     std::chrono::steady_clock::time_point m_origin = std::chrono::steady_clock::now();
     Stage m_stage = Stage::Menu;

@@ -30,6 +30,7 @@ public:
     void configure(SceneOptions const& options) override;
     void showScene(Scene scene) override;
     void pushOverlay(Overlay overlay) override;
+    void pushAudio(AudioFrame audio) override;
 
 private:
     using Clock = std::chrono::steady_clock;
@@ -58,6 +59,8 @@ private:
     Scene m_scene = Scene::Ambient;
     Overlay m_overlay;
     bool m_overlayDirty = false;
+    AudioFrame m_audio;
+    Clock::time_point m_audioAt {};
 };
 
 }

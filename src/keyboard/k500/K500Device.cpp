@@ -1,6 +1,7 @@
 #include "K500Device.hpp"
 #include "K500Layout.hpp"
 #include "Pipe.hpp"
+#include "Reactive.hpp"
 
 #include <Geode/loader/Log.hpp>
 #include <algorithm>
@@ -27,6 +28,7 @@ std::string sceneId(Scene scene) {
     switch (scene) {
         case Scene::Ambient: return std::string(kAppId) + ".ambient";
         case Scene::Level: return std::string(kAppId) + ".level";
+        case Scene::LevelReactive: return std::string(kAppId) + ".level-reactive";
         case Scene::Celebrate: return std::string(kAppId) + ".celebrate";
         case Scene::Practice: return std::string(kAppId) + ".practice";
         case Scene::Complete: return std::string(kAppId) + ".complete";
@@ -209,6 +211,12 @@ void K500Device::pushOverlay(Overlay overlay) {
     m_wake.notify_all();
 }
 
+void K500Device::pushAudio(AudioFrame audio) {
+    std::lock_guard lock(m_mutex);
+    m_audio = audio;
+    m_audioAt = Clock::now();
+}
+
 void K500Device::setStatus(std::string text) {
     std::lock_guard lock(m_mutex);
     if (m_status != text) log::info("K500: {}", text);
@@ -282,28 +290,11 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     auto ambient = profile(Scene::Ambient, "Menús", {screen}, settings(options, options.menuFps, options.minBrightness));
 
     auto levelScreen = screen;
-    if (options.darkRatio > 0.f) {
-        levelScreen["dark_ratio"] = options.darkRatio;
-        levelScreen["dark_engine"] = options.darkEngine;
-        levelScreen["dark_hold_ms"] = options.darkHoldMs;
-        levelScreen["dark_fade_in_ms"] = options.darkFadeInMs;
-        levelScreen["dark_fade_out_ms"] = options.darkFadeOutMs;
-        if (options.darkColor) levelScreen["dark_color"] = color(*options.darkColor);
-        levelScreen["speed"] = 0.4;
-        levelScreen["color_mode"] = "rgb";
-    }
     std::vector<matjson::Value> levelLayers {levelScreen};
     if (options.audio) {
         auto audio = layer(options.audioStyle == "spectrum" ? "spectrum" : "equalizer", {color({255, 255, 255})});
         audio["blend"] = "brightness_mask";
         audio["audio_orientation"] = options.audioOrientation;
-        if (options.darkRatio > 0.f) {
-            audio["dark_ratio"] = options.darkRatio;
-            audio["dark_hold_ms"] = options.darkHoldMs;
-            audio["dark_fade_in_ms"] = options.darkFadeInMs;
-            audio["dark_fade_out_ms"] = options.darkFadeOutMs;
-            audio["dark_gain"] = options.darkAudioGain;
-        }
         audio["audio_gain"] = options.audioGain;
         audio["audio_floor"] = options.minBrightness;
         audio["audio_input_min"] = 0.02;
@@ -311,6 +302,11 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
         levelLayers.push_back(audio);
     }
     auto level = profile(Scene::Level, "Nivel", levelLayers, settings(options, options.levelFps, options.minBrightness, options.levelSmoothing));
+    level["entry"] = fade(0);
+    level["exit"] = fade(0);
+    auto reactiveLevel = profile(Scene::LevelReactive, "Nivel reactivo", levelLayers, settings(options, options.levelFps, 0.f, options.levelSmoothing));
+    reactiveLevel["entry"] = fade(0);
+    reactiveLevel["exit"] = fade(0);
 
     auto fireworks = layer("fireworks", {color({255, 40, 40}), color({255, 200, 0}), color({0, 255, 90}), color({0, 120, 255}), color({255, 0, 200})});
     fireworks["color_mode"] = "palette";
@@ -320,7 +316,7 @@ bool K500Device::uploadScenes(SceneOptions const& options) {
     auto practice = finishProfile(Scene::Practice, "Práctica completada", options.practiceColor, options);
     auto complete = finishProfile(Scene::Complete, "Nivel completado", options.completeColor, options);
 
-    for (auto& value : {ambient, level, celebrate, practice, complete}) {
+    for (auto& value : {ambient, level, reactiveLevel, celebrate, practice, complete}) {
         matjson::Value result;
         if (!this->call(matjson::makeObject({{"op", "api.put"}, {"profile", value}, {"revision", m_revision}}), &result)) {
             return false;
@@ -365,9 +361,15 @@ bool K500Device::sendOverlay(Overlay const& overlay) {
 void K500Device::run() {
     uint64_t uploaded = 0;
     std::optional<Scene> shown;
+    std::optional<Scene> requested;
     bool overlayActive = false;
     auto lastSend = Clock::now();
     auto retryAt = Clock::now();
+    Reactive reactive;
+    Overlay overlay(kLayout.size());
+    auto lastRender = Clock::now();
+    auto origin = lastRender;
+    bool reactiveActive = false;
 
     while (m_running) {
         if (m_session.empty()) {
@@ -376,7 +378,10 @@ void K500Device::run() {
                 if (this->authorize()) {
                     uploaded = 0;
                     shown.reset();
+                    requested.reset();
                     overlayActive = false;
+                    reactiveActive = false;
+                    reactive.reset();
                 }
                 else {
                     retryAt = Clock::now() + std::chrono::seconds(4);
@@ -390,18 +395,21 @@ void K500Device::run() {
         SceneOptions options;
         uint64_t version;
         Scene scene;
-        Overlay overlay;
         bool overlayDirty;
+        AudioFrame audio;
         {
             std::unique_lock lock(m_mutex);
-            m_wake.wait_for(lock, std::chrono::milliseconds(250), [&] {
-                return !m_running || m_overlayDirty || m_scene != shown || m_optionsVersion != uploaded;
+            auto interval = m_scene == Scene::Level ? 50 : 250;
+            m_wake.wait_for(lock, std::chrono::milliseconds(interval), [&] {
+                return !m_running || m_overlayDirty || m_scene != requested || m_optionsVersion != uploaded;
             });
             options = m_options;
             version = m_optionsVersion;
             scene = m_scene;
             overlayDirty = m_overlayDirty;
             if (overlayDirty) overlay = m_overlay;
+            audio = m_audio;
+            if (Clock::now() - m_audioAt > std::chrono::milliseconds(250)) audio = {};
             m_overlayDirty = false;
         }
         if (!m_running) break;
@@ -410,17 +418,34 @@ void K500Device::run() {
             if (!this->uploadScenes(options)) continue;
             uploaded = version;
             shown.reset();
+            reactive.reset();
         }
         if (uploaded == 0) continue;
-        if (shown != scene) {
-            if (!this->activate(scene)) continue;
-            shown = scene;
+        auto now = Clock::now();
+        auto dt = std::clamp(std::chrono::duration<float>(now - lastRender).count(), 0.f, 0.25f);
+        lastRender = now;
+        Overlay frame(kLayout.size());
+        bool wasReactive = reactiveActive;
+        if (scene == Scene::Level && (options.darkRatio > 0.f || (options.musicReactive && options.audio))) {
+            frame = reactive.render(options, audio, dt, std::chrono::duration<float>(now - origin).count());
+        } else {
+            reactive.reset();
+        }
+        reactiveActive = std::any_of(frame.begin(), frame.end(), [](auto const& v) { return v.has_value(); });
+        auto effectiveScene = reactiveActive ? Scene::LevelReactive : scene;
+        if (shown != effectiveScene) {
+            if (!this->activate(effectiveScene)) continue;
+            shown = effectiveScene;
             m_ready = true;
         }
-        if (overlayDirty) {
-            bool any = std::any_of(overlay.begin(), overlay.end(), [](auto const& v) { return v.has_value(); });
+        requested = scene;
+        for (size_t i = 0; i < frame.size(); ++i) {
+            if (overlay[i]) frame[i] = overlay[i];
+        }
+        if (overlayDirty || reactiveActive || wasReactive) {
+            bool any = std::any_of(frame.begin(), frame.end(), [](auto const& v) { return v.has_value(); });
             if (any || overlayActive) {
-                if (this->sendOverlay(overlay)) {
+                if (this->sendOverlay(frame)) {
                     overlayActive = any;
                     lastSend = Clock::now();
                 }

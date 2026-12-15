@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
@@ -25,6 +26,7 @@ enum class Key {
 enum class Scene {
     Ambient,
     Level,
+    LevelReactive,
     Celebrate,
     Practice,
     Complete,
@@ -56,6 +58,9 @@ struct SceneOptions {
     int darkFadeInMs = 500;
     int darkFadeOutMs = 250;
     float darkAudioGain = 0.55f;
+    std::string darkAudioStyle = "equalizer";
+    std::string darkAudioOrientation = "horizontal";
+    bool musicReactive = true;
     float minBrightness = 0.15f;
     float vivid = 0.85f;
     Rgb practiceColor {0, 90, 255};
@@ -65,6 +70,12 @@ struct SceneOptions {
 };
 
 using Overlay = std::vector<std::optional<Rgb>>;
+
+struct AudioFrame {
+    std::array<float, 16> bands {};
+    float level = 0.f;
+    bool valid = false;
+};
 
 class Device {
 public:
@@ -83,6 +94,7 @@ public:
     virtual void configure(SceneOptions const& options) = 0;
     virtual void showScene(Scene scene) = 0;
     virtual void pushOverlay(Overlay overlay) = 0;
+    virtual void pushAudio(AudioFrame audio) = 0;
 
     Overlay blankOverlay() const {
         return Overlay(this->keyCount());

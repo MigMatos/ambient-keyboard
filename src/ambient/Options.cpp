@@ -49,6 +49,9 @@ Options readOptions() {
     o.scenes.darkFadeInMs = static_cast<int>(mod->getSettingValue<double>("dark-fade-in") * 1000.0);
     o.scenes.darkFadeOutMs = static_cast<int>(mod->getSettingValue<double>("dark-fade-out") * 1000.0);
     o.scenes.darkAudioGain = static_cast<float>(mod->getSettingValue<double>("dark-audio-gain"));
+    o.scenes.darkAudioStyle = mod->getSettingValue<std::string>("dark-audio-style");
+    o.scenes.darkAudioOrientation = mod->getSettingValue<std::string>("dark-audio-orientation");
+    o.scenes.musicReactive = mod->getSettingValue<bool>("music-reactive");
     o.scenes.darkColor = Rgb {255, 255, 255};
     o.scenes.minBrightness = static_cast<float>(mod->getSettingValue<double>("min-brightness"));
     o.scenes.practiceColor = rgb(mod->getSettingValue<ccColor3B>("practice-color"));

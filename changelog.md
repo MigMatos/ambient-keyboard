@@ -1,3 +1,10 @@
+# v1.0.82
+
+- Separate dark screen audio style and direction, horizontal by default.
+- Flashes shorter than one second preserve dark audio mode; sustained exits switch back normally.
+- Dark audio bars reach zero brightness in silence, without the normal minimum brightness floor.
+- Optional experimental music accents: color pulses on audio hits and spatial dimming during rising energy.
+
 # v1.0.81
 
 - Auto rainbow follows the screen's idle color speed measured over the delay.

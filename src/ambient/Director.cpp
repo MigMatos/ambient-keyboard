@@ -42,6 +42,7 @@ void Director::start() {
 }
 
 void Director::stop() {
+    m_audio.stop();
     if (m_scheduled) {
         CCScheduler::get()->unscheduleSelector(schedule_selector(Director::tick), this);
         m_scheduled = false;
@@ -168,6 +169,12 @@ void Director::tick(float) {
     if (m_options.playFlash) effects::playFlash(*m_device, overlay, now - m_playAt);
 
     m_device->showScene(scene);
+    if (scene == Scene::Level && m_options.scenes.audio && (m_options.scenes.darkRatio > 0.f || m_options.scenes.musicReactive)) {
+        m_device->pushAudio(m_audio.sample());
+    } else {
+        m_audio.stop();
+        m_device->pushAudio({});
+    }
     if (overlay != m_last) {
         m_last = overlay;
         m_device->pushOverlay(std::move(overlay));
